@@ -1,0 +1,90 @@
+"Square root approximator"
+
+# 1. reference list for perfect squares, from (.1*.1) to (1000000 * 1000000) 
+from tkinter import Scale
+import math
+
+
+perfect_square_list = [
+    .01, .04, .09, .16, .25, .36, .49, .64, .81,
+    1, 1.21, 1.44, 1.69, 1.96, 2.25, 2.56, 2.89, 3.24, 3.61,
+    4, 9, 16, 25, 36, 49, 64, 81, 100, 
+    121, 144, 169, 196, 225, 256, 289, 324, 361, 400,
+    441, 484,529,576,625,
+    10000, 
+    1000000, 
+    100000000, 
+    10000000000,
+    1000000000000,
+    ]
+
+# 2. Binomial series function
+def binomial_series(x):
+
+    term = 1
+    total = 1
+    k= 0
+    error = 1
+
+    # for 10^-10 accuracy
+    while error > 0.0000000000001:
+        k +=1 #calculate next term
+        term = term * ((.5-k +1)/k) * x #add term to running total
+        total += term
+        error = abs(term)#update error
+
+    return total
+
+def square_root(n_input):
+
+    # checks for a negative input
+    if n_input < 0:
+        raise ValueError("Cannot calculate the square root of a negative number.")
+            
+    #exception for 0
+    if n_input == 0:
+        print ("0 is the closest listed square")
+        return 0.0
+
+    #scaling so |X| is between 1 and 100 so iterations don't become too big
+    scale_factor = 1.0
+    scaled_n = n_input
+
+    while scaled_n > 100:
+        scaled_n /=100
+        scale_factor *= 10
+
+    while scaled_n < 1:
+        scaled_n *= 100
+        scale_factor /= 10
+
+    # Initialize variables
+    smallest_difference = float("inf")
+    closest_square = None
+
+    # find the closest perfect square from the list
+    for square in perfect_square_list: 
+         
+        if scaled_n >= square:
+            difference = scaled_n - square
+        else:
+            difference = square - scaled_n
+        if difference < smallest_difference:
+            smallest_difference = difference
+            closest_square = square 
+
+    print(f"{closest_square * (scale_factor ** 2):g} is the closest listed square")
+    # Calculate x
+    x = (scaled_n - closest_square)/ closest_square
+
+    # Apply binomial series
+    series_result = binomial_series(x)
+
+    #multiply by the square root of the reference square
+    reference_root = closest_square ** 0.5
+    final_answer = reference_root * series_result * scale_factor
+    return final_answer
+
+
+n_input = float(input("Enter a number to find its square root: "))
+print(f"{square_root(n_input)} is the approximate square root of {n_input}")
